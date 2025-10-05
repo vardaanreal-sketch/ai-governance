@@ -206,7 +206,7 @@ const CoreFeatures = () => (
           </CardHeader>
           <CardContent className="text-white/80">Quick risk verdicts with clear rationale and next steps.</CardContent>
         </Card>
-        <Card className="bg:white/5 border-white/10 will-reveal">
+        <Card className="bg-white/5 border-white/10 will-reveal">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-white"><ListChecks className="w-5 h-5 text-pink-300" /> Policy API</CardTitle>
           </CardHeader>
