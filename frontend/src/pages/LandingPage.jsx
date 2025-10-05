@@ -57,7 +57,7 @@ const HeaderNav = ({ onOpenDemo }) => {
             Book a Demo
           </Button>
           <a href="#validator">
-            <Button className="rounded-full btn-gradient-pink">
+            <Button className="rounded-full text-white" style={{ backgroundColor: BRAND.violet }}>
               Try Free Validator
             </Button>
           </a>
@@ -82,14 +82,14 @@ const StatusPill = ({ status }) => {
 
 const Hero = ({ onStart }) => {
   const wrapRef = useRef(null);
-  const glowRef = useRef(null);
+  const layerRef = useRef(null);
 
   useEffect(() => {
     let idleTimer;
     const wrap = wrapRef.current;
-    const glow = glowRef.current;
-    const setIdle = () => glow && glow.classList.add("is-idle");
-    const clearIdle = () => glow && glow.classList.remove("is-idle");
+    const layer = layerRef.current;
+    const setIdle = () => layer && layer.classList.add("is-idle");
+    const clearIdle = () => layer && layer.classList.remove("is-idle");
 
     const onMove = (e) => {
       if (!wrap) return;
@@ -112,7 +112,17 @@ const Hero = ({ onStart }) => {
 
   return (
     <section className="relative overflow-hidden interactive-hero" style={{ background: "var(--bg-hero)" }} ref={wrapRef}>
-      <div ref={glowRef} className="hero-glow" />
+      {/* Fluid displacement filter */}
+      <svg className="absolute w-0 h-0" aria-hidden="true">
+        <filter id="fluid-displace">
+          <feTurbulence type="fractalNoise" baseFrequency="0.008" numOctaves="2" seed="3" result="noise">
+            <animate attributeName="seed" from="0" to="100" dur="20s" repeatCount="indefinite" />
+          </feTurbulence>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="25" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
+      <div ref={layerRef} className="fluid-layer" />
+
       <div className="container mx-auto max-w-7xl px-4 py-20 md:py-28 grid md:grid-cols-2 gap-10 items-center relative z-10">
         <div className="will-reveal">
           <div className="inline-flex items-center gap-2 bg-white/60 backdrop-blur-sm border border-black/10 rounded-full px-3 py-1 text-xs font-mono uppercase tracking-wide mb-4">
@@ -123,12 +133,12 @@ const Hero = ({ onStart }) => {
             Check if your AI idea is compliant in 2 minutes. Get instant verdicts, checklists, and reports aligned to EU AI Act, India DPDP, NIST AI RMF.
           </p>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mt-6">
-            <Button className="rounded-full btn-gradient-pink" onClick={onStart}>
-              <PlayCircle className="w-4 h-4 mr-2" /> <span className="text-white">Try Free Validator</span>
+            <Button className="rounded-full text-white" style={{ backgroundColor: BRAND.violet }} onClick={onStart}>
+              <PlayCircle className="w-4 h-4 mr-2" /> Try Free Validator
             </Button>
             <a href="#pricing">
               <Button variant="outline" className="rounded-full border-neutral-300 hover:bg-neutral-100">
-                <span className="text-gradient-pink">See Pricing</span> <ArrowRight className="w-4 h-4 ml-2 text-pink-500" />
+                See Pricing <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
             </a>
           </div>
@@ -273,9 +283,9 @@ const Pricing = () => (
       <h2 className="heading-1 mb-6 text-gradient-pink">Simple pricing</h2>
       <div className="grid md:grid-cols-3 gap-6">
         {pricingPlans.map((p) => (
-          <Card key={p.tier} className={`relative overflow-hidden ${p.highlight ? "ring-2 ring-pink-500" : ""}`}>
+          <Card key={p.tier} className={`relative overflow-hidden ${p.highlight ? "ring-2 ring-violet-500" : ""}`}>
             {p.highlight && (
-              <Badge className="absolute top-3 right-3 bg-pink-600 hover:bg-pink-600">Popular</Badge>
+              <Badge className="absolute top-3 right-3 bg-violet-600 hover:bg-violet-600">Popular</Badge>
             )}
             <CardHeader>
               <CardTitle className="flex items-center justify-between">
@@ -286,12 +296,10 @@ const Pricing = () => (
             <CardContent>
               <ul className="space-y-2 mb-4">
                 {p.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2 text-neutral-700"><CheckCircle2 className="w-4 h-4 mt-1 text-pink-600" /> {f}</li>
+                  <li key={f} className="flex items-start gap-2 text-neutral-700"><CheckCircle2 className="w-4 h-4 mt-1 text-violet-600" /> {f}</li>
                 ))}
               </ul>
-              <Button className={`w-full rounded-full ${p.highlight ? 'btn-gradient-pink' : ''}`} style={!p.highlight ? { backgroundColor: BRAND.violet, color: '#fff' } : {}}>
-                Get Started
-              </Button>
+              <Button className="w-full rounded-full text-white" style={{ backgroundColor: BRAND.violet }}>Get Started</Button>
             </CardContent>
           </Card>
         ))}
@@ -400,11 +408,11 @@ const ValidatorInline = () => {
   return (
     <section id="validator" className="bg-white will-reveal">
       <div className="container mx-auto max-w-7xl px-4 py-10">
-        <Card className="border-pink-200/60">
+        <Card className="border-violet-200/60">
           <CardHeader>
             <CardTitle className="flex items-center justify-between">
               <span className="text-gradient-pink">Free Validator</span>
-              <Button onClick={() => setOpen((s) => !s)} className="rounded-full btn-gradient-pink">
+              <Button onClick={() => setOpen((s) => !s)} className="rounded-full text-white" style={{ backgroundColor: BRAND.violet }}>
                 {open ? "Hide" : "Open"}
               </Button>
             </CardTitle>
@@ -425,7 +433,7 @@ const ValidatorInline = () => {
                     <Label htmlFor="data">Data types</Label>
                     <Input id="data" placeholder="PII, health, biometrics, location..." value={dataTypes} onChange={(e) => setDataTypes(e.target.value)} />
                   </div>
-                  <Button onClick={submit} className="rounded-full btn-gradient-pink">Validate Now</Button>
+                  <Button onClick={submit} className="rounded-full text-white" style={{ backgroundColor: BRAND.violet }}>Validate Now</Button>
                 </div>
               </div>
               <div>
@@ -549,7 +557,7 @@ export default function LandingPage() {
             </div>
             <div className="flex items-center justify-end gap-2 pt-2">
               <Button type="button" variant="outline" onClick={() => setDemoOpen(false)}>Cancel</Button>
-              <Button type="submit" className="btn-gradient-pink">Submit</Button>
+              <Button type="submit" className="text-white" style={{ backgroundColor: BRAND.violet }}>Submit</Button>
             </div>
           </form>
         </DialogContent>
