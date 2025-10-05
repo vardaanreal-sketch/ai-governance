@@ -352,8 +352,13 @@ const ValidatorInline = () => {
   };
 
   useEffect(() => {
-    // Auto-open when hash is #validator via header CTA
-    if (window.location.hash === "#validator") setOpen(true);
+    // Auto-open when hash is #validator via header CTA and listen to future changes
+    const openIfHash = () => {
+      if (window.location.hash === "#validator") setOpen(true);
+    };
+    openIfHash();
+    window.addEventListener("hashchange", openIfHash);
+    return () => window.removeEventListener("hashchange", openIfHash);
   }, []);
 
   return (
