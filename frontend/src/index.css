@@ -129,6 +129,15 @@ code {
 }
 .fluid-layer.is-idle { animation: drift 14s ease-in-out infinite; }
 
+/* Accessibility & mobile refinements */
+@media (prefers-reduced-motion: reduce) {
+  .fluid-layer { animation: none !important; filter: none !important; }
+  .will-reveal { opacity: 1 !important; transform: none !important; }
+}
+@media (max-width: 767px) {
+  .fluid-layer { filter: url(#fluid-displace) blur(12px); }
+}
+
 /* Image soft frame */
 .soft-frame { box-shadow: 0 8px 24px rgba(0,0,0,0.08); border: 1px solid rgba(0,0,0,0.06); }
 
