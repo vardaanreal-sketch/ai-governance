@@ -45,6 +45,8 @@ code {
         /* Brand */
         --bg-page: #F5F3FF; /* Light Background */
         --bg-hero: linear-gradient(180deg, #F8F6FF 0%, #FFFFFF 100%);
+        --pink-1: #EC4899; /* Accent Pink */
+        --pink-2: #F472B6; /* Light Pink */
   }
   .dark {
         --background: 246 34% 18%; /* close to #1E1B4B */
@@ -74,7 +76,7 @@ code {
   body { @apply bg-background text-foreground; }
 }
 
-/* Typography utilities adapted from playbook */
+/* Typography utilities */
 .heading-hero { 
   font-size: clamp(2rem, 5vw, 3.25rem); 
   line-height: 1.1; 
@@ -94,6 +96,47 @@ code {
   font-weight: 400; 
 }
 .hero-subtitle { max-width: 640px; }
+
+/* Gradient text + buttons (pink) */
+.text-gradient-pink {
+  background-image: linear-gradient(90deg, var(--pink-1) 0%, var(--pink-2) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.btn-gradient-pink {
+  background-image: linear-gradient(90deg, var(--pink-1) 0%, var(--pink-2) 100%);
+  color: white !important;
+  box-shadow: 0 8px 22px rgba(236,72,153,0.25);
+}
+.btn-gradient-pink:hover { filter: brightness(0.98); transform: translateY(-1px); transition: transform .2s ease, filter .2s ease; }
+.btn-gradient-pink:active { transform: translateY(0); }
+
+/* Scroll reveal */
+.will-reveal { opacity: 0; transform: translateY(16px); }
+.reveal-in { opacity: 1 !important; transform: translateY(0) !important; transition: opacity .6s ease, transform .6s ease; }
+.reveal-left { transform: translateX(-20px); }
+.reveal-right { transform: translateX(20px); }
+
+/* Hero interactive glow following cursor */
+.interactive-hero { position: relative; }
+.hero-glow {
+  position: absolute; inset: 0; pointer-events: none; z-index: 1;
+  background:
+    radial-gradient(800px circle at var(--mx, 50%) var(--my, 50%), rgba(139,92,246,0.28), transparent 45%),
+    radial-gradient(600px circle at calc(var(--mx, 50%) + 200px) calc(var(--my, 50%) + 120px), rgba(236,72,153,0.18), transparent 50%);
+  transition: background-position .06s linear;
+}
+/* subtle slow drift if no cursor movement */
+@keyframes drift {
+  0% { background-position: 50% 40%, 60% 60%; }
+  50% { background-position: 60% 50%, 55% 45%; }
+  100% { background-position: 50% 40%, 60% 60%; }
+}
+.hero-glow.is-idle { animation: drift 12s ease-in-out infinite; }
+
+/* Image soft frame */
+.soft-frame { box-shadow: 0 8px 24px rgba(0,0,0,0.08); border: 1px solid rgba(0,0,0,0.06); }
 
 /* Interactions */
 .hover-lift { transition: transform .25s ease, box-shadow .25s ease; }

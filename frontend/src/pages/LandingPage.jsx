@@ -1,8 +1,8 @@
-import React, { useMemo, useState, useEffect } from "react";
+import React, { useMemo, useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -23,7 +23,6 @@ import {
   Sparkles,
   Building2,
   Users,
-  CalendarDays,
 } from "lucide-react";
 import { logos, pricingPlans, faqs } from "@/mock";
 
@@ -58,7 +57,9 @@ const HeaderNav = ({ onOpenDemo }) => {
             Book a Demo
           </Button>
           <a href="#validator">
-            <Button className="rounded-full text-white" style={{ backgroundColor: BRAND.violet }}>Try Free Validator</Button>
+            <Button className="rounded-full btn-gradient-pink">
+              Try Free Validator
+            </Button>
           </a>
         </div>
       </div>
@@ -80,47 +81,76 @@ const StatusPill = ({ status }) => {
 };
 
 const Hero = ({ onStart }) => {
+  const wrapRef = useRef(null);
+  const glowRef = useRef(null);
+
+  useEffect(() => {
+    let idleTimer;
+    const wrap = wrapRef.current;
+    const glow = glowRef.current;
+    const setIdle = () => glow && glow.classList.add("is-idle");
+    const clearIdle = () => glow && glow.classList.remove("is-idle");
+
+    const onMove = (e) => {
+      if (!wrap) return;
+      const rect = wrap.getBoundingClientRect();
+      const mx = ((e.clientX - rect.left) / rect.width) * 100;
+      const my = ((e.clientY - rect.top) / rect.height) * 100;
+      wrap.style.setProperty("--mx", `${mx}%`);
+      wrap.style.setProperty("--my", `${my}%`);
+      clearTimeout(idleTimer);
+      clearIdle();
+      idleTimer = setTimeout(setIdle, 1500);
+    };
+    wrap?.addEventListener("mousemove", onMove);
+    setIdle();
+    return () => {
+      wrap?.removeEventListener("mousemove", onMove);
+      clearTimeout(idleTimer);
+    };
+  }, []);
+
   return (
-    <section className="relative overflow-hidden" style={{ background: "var(--bg-hero)" }}>
-      <div className="absolute -top-24 -right-24 w-[520px] h-[520px] rounded-full blur-3xl opacity-40" style={{ background: BRAND.violet }} />
-      <div className="container mx-auto max-w-7xl px-4 py-20 md:py-28 grid md:grid-cols-2 gap-10 items-center">
-        <div>
+    <section className="relative overflow-hidden interactive-hero" style={{ background: "var(--bg-hero)" }} ref={wrapRef}>
+      <div ref={glowRef} className="hero-glow" />
+      <div className="container mx-auto max-w-7xl px-4 py-20 md:py-28 grid md:grid-cols-2 gap-10 items-center relative z-10">
+        <div className="will-reveal">
           <div className="inline-flex items-center gap-2 bg-white/60 backdrop-blur-sm border border-black/10 rounded-full px-3 py-1 text-xs font-mono uppercase tracking-wide mb-4">
             Mapped to EU AI Act • NIST AI RMF • ISO 42001
           </div>
-          <h1 className="heading-hero">Governance You Can Trust. AI You Can Build.</h1>
+          <h1 className="heading-hero text-gradient-pink">Governance You Can Trust. AI You Can Build.</h1>
           <p className="hero-subtitle body-large text-neutral-700 max-w-xl">
             Check if your AI idea is compliant in 2 minutes. Get instant verdicts, checklists, and reports aligned to EU AI Act, India DPDP, NIST AI RMF.
           </p>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mt-6">
-            <Button className="rounded-full text-white hover:opacity-95" style={{ backgroundColor: BRAND.violet }} onClick={onStart}>
-              <PlayCircle className="w-4 h-4 mr-2" /> Try Free Validator
+            <Button className="rounded-full btn-gradient-pink" onClick={onStart}>
+              <PlayCircle className="w-4 h-4 mr-2" /> <span className="text-white">Try Free Validator</span>
             </Button>
             <a href="#pricing">
               <Button variant="outline" className="rounded-full border-neutral-300 hover:bg-neutral-100">
-                See Pricing <ArrowRight className="w-4 h-4 ml-2" />
+                <span className="text-gradient-pink">See Pricing</span> <ArrowRight className="w-4 h-4 ml-2 text-pink-500" />
               </Button>
             </a>
           </div>
           <div className="mt-6 text-sm text-neutral-600">Trusted by builders, investors, and early teams.</div>
         </div>
-        <div className="relative">
-          <div className="rounded-2xl border border-neutral-200 bg-white/80 backdrop-blur-md p-4 shadow-sm">
+        <div className="relative will-reveal reveal-right">
+          <div className="rounded-2xl border border-neutral-200 bg-white/80 backdrop-blur-md p-4 shadow-sm soft-frame">
             <img
               src="https://images.unsplash.com/photo-1717501220725-83f151c447e7"
               alt="Abstract AI compliance"
               className="w-full h-[320px] object-cover rounded-xl"
             />
             <div className="mt-3 grid grid-cols-3 gap-2">
-              <div className="voice-card accent-purple rounded-xl p-3 bg-[#F3E8FF]">
+              <div className="rounded-xl p-3 bg-[#F3E8FF]">
                 <div className="text-xs text-neutral-700">EU AI Act</div>
                 <div className="font-medium">Risk Classifier</div>
               </div>
-              <div className="voice-card accent-blue rounded-xl p-3 bg-[#E9D5FF]">
+              <div className="rounded-xl p-3 bg-[#E9D5FF]">
                 <div className="text-xs text-neutral-700">DPDP</div>
                 <div className="font-medium">Data Types</div>
               </div>
-              <div className="voice-card accent-orange rounded-xl p-3 bg-[#FFE4E6]">
+              <div className="rounded-xl p-3 bg-[#FFE4E6]">
                 <div className="text-xs text-neutral-700">ISO 42001</div>
                 <div className="font-medium">Controls</div>
               </div>
@@ -133,7 +163,7 @@ const Hero = ({ onStart }) => {
 };
 
 const LogosStrip = () => (
-  <section className="bg-white">
+  <section className="bg-white will-reveal">
     <div className="container mx-auto max-w-7xl px-4 py-10">
       <div className="text-center text-sm text-neutral-600 mb-6">Trusted by builders, investors, and early teams.</div>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-6">
@@ -148,28 +178,30 @@ const LogosStrip = () => (
 );
 
 const CoreFeatures = () => (
-  <section id="features" className="py-16 md:py-24" style={{ backgroundColor: BRAND.dark }}>
+  <section id="features" className="py-16 md:py-24 relative" style={{ backgroundColor: BRAND.dark }}>
+    <img src="https://images.unsplash.com/photo-1717501219716-b93a67d2f7b2" alt="accent"
+         className="pointer-events-none select-none opacity-[0.08] absolute right-0 top-10 w-[520px] h-[520px] object-cover rounded-full blur" />
     <div className="container mx-auto max-w-7xl px-4">
-      <div className="text-white/90 mb-10">
-        <h2 className="heading-1 text-white">Core Capabilities</h2>
+      <div className="text-white/90 mb-10 will-reveal">
+        <h2 className="heading-1 text-gradient-pink">Core Capabilities</h2>
         <p className="body-medium text-white/70">Fast verdicts, actionable checklists, and audit-ready evidence.</p>
       </div>
       <div className="grid md:grid-cols-3 gap-6">
-        <Card className="bg-white/5 border-white/10">
+        <Card className="bg-white/5 border-white/10 will-reveal reveal-left">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-white"><ShieldCheck className="w-5 h-5 text-violet-300" /> Validator</CardTitle>
+            <CardTitle className="flex items-center gap-2 text-white"><ShieldCheck className="w-5 h-5 text-pink-300" /> Validator</CardTitle>
           </CardHeader>
           <CardContent className="text-white/80">Quick risk verdicts with clear rationale and next steps.</CardContent>
         </Card>
-        <Card className="bg-white/5 border-white/10">
+        <Card className="bg-white/5 border-white/10 will-reveal">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-white"><ListChecks className="w-5 h-5 text-violet-300" /> Policy API</CardTitle>
+            <CardTitle className="flex items-center gap-2 text-white"><ListChecks className="w-5 h-5 text-pink-300" /> Policy API</CardTitle>
           </CardHeader>
           <CardContent className="text-white/80">Actionable compliance checklists mapped to frameworks.</CardContent>
         </Card>
-        <Card className="bg-white/5 border-white/10">
+        <Card className="bg-white/5 border-white/10 will-reveal reveal-right">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-white"><FileCheck2 className="w-5 h-5 text-violet-300" /> Evidence Pack</CardTitle>
+            <CardTitle className="flex items-center gap-2 text-white"><FileCheck2 className="w-5 h-5 text-pink-300" /> Evidence Pack</CardTitle>
           </CardHeader>
           <CardContent className="text-white/80">Reports, model cards, and transparency docs on demand.</CardContent>
         </Card>
@@ -179,14 +211,17 @@ const CoreFeatures = () => (
 );
 
 const WhyUs = () => (
-  <section id="why-us" className="bg-[var(--bg-page)]">
+  <section id="why-us" className="bg-[var(--bg-page)] will-reveal">
     <div className="container mx-auto max-w-7xl px-4 py-16 md:py-24">
-      <h2 className="heading-1 mb-6">Why AI Teams Choose Us</h2>
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="heading-1 text-gradient-pink">Why AI Teams Choose Us</h2>
+        <img src="https://images.unsplash.com/photo-1684139517679-032b7213ad2e" alt="accent" className="hidden md:block h-16 w-32 object-cover rounded-lg soft-frame" />
+      </div>
       <div className="grid md:grid-cols-4 gap-6">
         {[{ icon: Sparkles, title: "Save time", text: "No legal deep dives. Fast, clear guidance." }, { icon: Lock, title: "Stay compliant", text: "Auto-updated laws and policies." }, { icon: Building2, title: "Build trust", text: "Share investor-ready reports." }, { icon: Users, title: "Scale safely", text: "API + integrations for teams." }].map((f, i) => (
-          <Card key={i} className="hover-lift">
+          <Card key={i} className={`hover-lift will-reveal ${i % 2 === 0 ? 'reveal-left' : 'reveal-right'}`}>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2"><f.icon className="w-5 h-5 text-violet-500" /> {f.title}</CardTitle>
+              <CardTitle className="flex items-center gap-2"><f.icon className="w-5 h-5 text-pink-500" /> {f.title}</CardTitle>
             </CardHeader>
             <CardContent className="text-neutral-700">{f.text}</CardContent>
           </Card>
@@ -197,15 +232,15 @@ const WhyUs = () => (
 );
 
 const HowItWorks = () => (
-  <section id="how" className="bg-white">
+  <section id="how" className="bg-white will-reveal">
     <div className="container mx-auto max-w-7xl px-4 py-16 md:py-24">
-      <h2 className="heading-1 mb-10">How It Works</h2>
+      <h2 className="heading-1 mb-10 text-gradient-pink">How It Works</h2>
       <div className="grid md:grid-cols-3 gap-6">
         {[{ icon: BookOpenCheck, title: "Describe your AI", text: "Tell us your use-case, data, and users." }, { icon: ShieldCheck, title: "Get verdict + safeguards", text: "See risk class, rationale, and controls." }, { icon: Download, title: "Export or integrate", text: "Export PDF or use the API." }].map((s, i) => (
-          <Card key={i}>
+          <Card key={i} className={`will-reveal ${i===0?'reveal-left': i===2?'reveal-right':''}`}>
             <CardContent className="pt-6">
-              <div className="w-10 h-10 rounded-full bg-violet-100 flex items-center justify-center mb-3">
-                <s.icon className="w-5 h-5 text-violet-600" />
+              <div className="w-10 h-10 rounded-full bg-pink-100 flex items-center justify-center mb-3">
+                <s.icon className="w-5 h-5 text-pink-600" />
               </div>
               <div className="font-medium mb-1">{s.title}</div>
               <div className="text-neutral-700">{s.text}</div>
@@ -218,12 +253,12 @@ const HowItWorks = () => (
 );
 
 const SocialProof = () => (
-  <section className="py-16 md:py-24" style={{ backgroundColor: BRAND.dark }}>
+  <section className="py-16 md:py-24 will-reveal" style={{ backgroundColor: BRAND.dark }}>
     <div className="container mx-auto max-w-7xl px-4">
-      <h2 className="heading-1 text-white mb-8">AI governance you can prove.</h2>
+      <h2 className="heading-1 text-gradient-pink mb-8">AI governance you can prove.</h2>
       <div className="grid md:grid-cols-3 gap-6">
         {["“The fastest path to an investor-ready governance pack.”", "“Finally, compliance that unblocks product.”", "“Developer-first and brutally practical.”"].map((q, i) => (
-          <Card key={i} className="bg-white/5 border-white/10">
+          <Card key={i} className="bg-white/5 border-white/10 will-reveal">
             <CardContent className="text-white/90 pt-6">{q}</CardContent>
           </Card>
         ))}
@@ -233,14 +268,14 @@ const SocialProof = () => (
 );
 
 const Pricing = () => (
-  <section id="pricing" className="bg-[var(--bg-page)]">
+  <section id="pricing" className="bg-[var(--bg-page)] will-reveal">
     <div className="container mx-auto max-w-7xl px-4 py-16 md:py-24">
-      <h2 className="heading-1 mb-6">Simple pricing</h2>
+      <h2 className="heading-1 mb-6 text-gradient-pink">Simple pricing</h2>
       <div className="grid md:grid-cols-3 gap-6">
         {pricingPlans.map((p) => (
-          <Card key={p.tier} className={`relative overflow-hidden ${p.highlight ? "ring-2 ring-violet-500" : ""}`}>
+          <Card key={p.tier} className={`relative overflow-hidden ${p.highlight ? "ring-2 ring-pink-500" : ""}`}>
             {p.highlight && (
-              <Badge className="absolute top-3 right-3 bg-violet-600 hover:bg-violet-600">Popular</Badge>
+              <Badge className="absolute top-3 right-3 bg-pink-600 hover:bg-pink-600">Popular</Badge>
             )}
             <CardHeader>
               <CardTitle className="flex items-center justify-between">
@@ -251,10 +286,12 @@ const Pricing = () => (
             <CardContent>
               <ul className="space-y-2 mb-4">
                 {p.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2 text-neutral-700"><CheckCircle2 className="w-4 h-4 mt-1 text-violet-600" /> {f}</li>
+                  <li key={f} className="flex items-start gap-2 text-neutral-700"><CheckCircle2 className="w-4 h-4 mt-1 text-pink-600" /> {f}</li>
                 ))}
               </ul>
-              <Button className="w-full rounded-full text-white" style={{ backgroundColor: BRAND.violet }}>Get Started</Button>
+              <Button className={`w-full rounded-full ${p.highlight ? 'btn-gradient-pink' : ''}`} style={!p.highlight ? { backgroundColor: BRAND.violet, color: '#fff' } : {}}>
+                Get Started
+              </Button>
             </CardContent>
           </Card>
         ))}
@@ -265,8 +302,8 @@ const Pricing = () => (
 
 const FAQSection = () => (
   <section id="faq" className="py-16 md:py-24" style={{ backgroundColor: "#EEE9FF" }}>
-    <div className="container mx-auto max-w-4xl px-4">
-      <h2 className="heading-1 mb-6">Frequently Asked Questions</h2>
+    <div className="container mx-auto max-w-4xl px-4 will-reveal">
+      <h2 className="heading-1 mb-6 text-gradient-pink">Frequently Asked Questions</h2>
       <Accordion type="single" collapsible className="w-full">
         {faqs.map((f, i) => (
           <AccordionItem key={i} value={`item-${i}`}>
@@ -280,11 +317,11 @@ const FAQSection = () => (
 );
 
 const Footer = () => (
-  <footer className="py-12" style={{ backgroundColor: BRAND.dark }}>
+  <footer className="py-12 will-reveal" style={{ backgroundColor: BRAND.dark }}>
     <div className="container mx-auto max-w-7xl px-4">
       <div className="grid md:grid-cols-4 gap-6 text-white/80">
         <div>
-          <div className="font-semibold mb-2">AI Use-Case Validator</div>
+          <div className="font-semibold mb-2 text-gradient-pink">AI Use-Case Validator</div>
           <div className="text-sm text-white/60">Built in India. Focused on practical AI compliance.</div>
         </div>
         <div>
@@ -352,7 +389,6 @@ const ValidatorInline = () => {
   };
 
   useEffect(() => {
-    // Auto-open when hash is #validator via header CTA and listen to future changes
     const openIfHash = () => {
       if (window.location.hash === "#validator") setOpen(true);
     };
@@ -362,13 +398,13 @@ const ValidatorInline = () => {
   }, []);
 
   return (
-    <section id="validator" className="bg-white">
+    <section id="validator" className="bg-white will-reveal">
       <div className="container mx-auto max-w-7xl px-4 py-10">
-        <Card className="border-violet-200/60">
+        <Card className="border-pink-200/60">
           <CardHeader>
             <CardTitle className="flex items-center justify-between">
-              <span>Free Validator</span>
-              <Button onClick={() => setOpen((s) => !s)} className="rounded-full text-white" style={{ backgroundColor: BRAND.violet }}>
+              <span className="text-gradient-pink">Free Validator</span>
+              <Button onClick={() => setOpen((s) => !s)} className="rounded-full btn-gradient-pink">
                 {open ? "Hide" : "Open"}
               </Button>
             </CardTitle>
@@ -389,9 +425,7 @@ const ValidatorInline = () => {
                     <Label htmlFor="data">Data types</Label>
                     <Input id="data" placeholder="PII, health, biometrics, location..." value={dataTypes} onChange={(e) => setDataTypes(e.target.value)} />
                   </div>
-                  <Button onClick={submit} className="rounded-full text-white" style={{ backgroundColor: BRAND.violet }}>
-                    Validate Now
-                  </Button>
+                  <Button onClick={submit} className="rounded-full btn-gradient-pink">Validate Now</Button>
                 </div>
               </div>
               <div>
@@ -432,6 +466,22 @@ const ValidatorInline = () => {
 
 export default function LandingPage() {
   const [demoOpen, setDemoOpen] = useState(false);
+
+  // Scroll reveal handler
+  useEffect(() => {
+    const els = document.querySelectorAll(".will-reveal");
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("reveal-in");
+        } else {
+          entry.target.classList.remove("reveal-in");
+        }
+      });
+    }, { threshold: 0.12 });
+    els.forEach((el) => obs.observe(el));
+    return () => obs.disconnect();
+  }, []);
 
   const handleStart = () => {
     const el = document.getElementById("validator");
@@ -499,7 +549,7 @@ export default function LandingPage() {
             </div>
             <div className="flex items-center justify-end gap-2 pt-2">
               <Button type="button" variant="outline" onClick={() => setDemoOpen(false)}>Cancel</Button>
-              <Button type="submit" className="text-white" style={{ backgroundColor: BRAND.violet }}>Submit</Button>
+              <Button type="submit" className="btn-gradient-pink">Submit</Button>
             </div>
           </form>
         </DialogContent>
